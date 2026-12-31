@@ -24,7 +24,7 @@
 | `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) กด Generate new token แล้วกดลิงก์ **Create legacy token** ตั้งชื่ออะไรก็ได้ กด Generate token กด Copy คัดลอกรหัส `sbp_...` แล้วติ๊กช่อง I have copied the key ก่อนกด Done |
 | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (ไม่บังคับ) |
 
-รหัสนี้คุมบัญชี Supabase ได้ทั้งบัญชี ติดตั้งเสร็จแล้วลบทิ้งได้ (จะติดตั้งซ้ำค่อยสร้างใหม่)
+รหัสนี้คุมบัญชี Supabase ได้ทั้งบัญชี ติดตั้งเสร็จแล้วลบทิ้งได้ แต่ถ้าจะเพิ่มแปลภาษาหรือไลน์ ให้ทำให้เสร็จก่อนค่อยลบ
 
 ใส่รหัสในหน้านี้เท่านั้น อย่าใส่ในไฟล์ และอย่าส่งให้ใคร
 
@@ -35,6 +35,8 @@
 กดเข้าไปในรายการที่เสร็จ จะเห็นลิงก์หน้าเว็บ เปิดแล้ว**ตั้งชื่อสาขาและรหัสผ่านทันที** คนแรกที่ตั้งจะเป็นแอดมิน จากนั้นเข้าหน้าแอดมินเพื่อเพิ่มหรือนำเข้ารายการสินค้า
 
 ## อยากให้แจ้งเตือนเข้าไลน์
+
+มีหน้าสอนทีละขั้นที่ [rosjana-web.web.app/stock.html](https://rosjana-web.web.app/stock.html)
 
 1. สร้าง LINE OA ที่ [account.line.biz](https://account.line.biz) เปิด Messaging API แล้วสร้าง **Channel access token**
 2. ใส่ Secret ชื่อ `LINE_CHANNEL_ACCESS_TOKEN` แล้วกดติดตั้งซ้ำ

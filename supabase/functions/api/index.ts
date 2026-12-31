@@ -1097,7 +1097,21 @@ async function handleGetAdminLog(p: Record<string, unknown>) {
 // Phase 2: Gemini-backed translation + AI item import
 // ============================================================
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+// ลองตามลำดับ รุ่นไหน Google ปิดแล้ว (404) จะข้ามไปรุ่นถัดไปให้เอง
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite"];
+async function geminiGenerate(models: string[], apiKey: string, body: unknown): Promise<Response> {
+  let res!: Response;
+  for (const model of [...models]) {
+    res = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(body) },
+      90000,
+    );
+    if (res.status !== 404) break;
+    if (models.length > 1) models.splice(models.indexOf(model), 1); // จำไว้ รอบหน้าไม่ต้องลองรุ่นที่ปิดแล้ว
+  }
+  return res;
+}
 
 async function callGemini(parts: unknown[], opts: { jsonMode?: boolean } = {}): Promise<string> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
@@ -1118,11 +1132,7 @@ async function callGemini(parts: unknown[], opts: { jsonMode?: boolean } = {}): 
   // Supabase Edge Functions' wall-clock limit (network-wait time, not CPU time, so it doesn't
   // burn into the CPU-time budget). The client's own jsonpGet timeout for these calls must stay
   // comfortably above this value or it aborts first and this number never gets the chance to matter.
-  const res = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(body) },
-    90000,
-  );
+  const res = await geminiGenerate(GEMINI_MODELS, apiKey, body);
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error?.message || `gemini_http_${res.status}`);
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1374,7 +1384,7 @@ ${JSON.stringify(chunkSource)}`;
 // Model ID per Gemini's TTS docs as of when this was written -- if Gemini ever renames/retires this
 // model, callGeminiTts_ below will surface the exact error text from Gemini (e.g. "model not
 // found") in the ok:false response, so it's a one-line constant to update, not a mystery to debug.
-const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+const GEMINI_TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-3.8-flash-tts"];
 
 // Gemini's TTS response is raw PCM (signed 16-bit, 24000 Hz, mono) -- not a container format a
 // browser's <audio> element can play on its own. Wrap it in a standard 44-byte WAV header so the
@@ -1430,11 +1440,7 @@ async function callGeminiTts_(text: string, voiceName = "Kore"): Promise<string>
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
     },
   };
-  const res = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent`,
-    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(body) },
-    90000,
-  );
+  const res = await geminiGenerate(GEMINI_TTS_MODELS, apiKey, body);
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error?.message || `gemini_tts_http_${res.status}`);
   const candidate = data?.candidates?.[0];
