@@ -21,7 +21,7 @@
 
 | Name | เอามาจากไหน |
 |---|---|
-| `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) กด Generate new token แล้วกดลิงก์ **Create legacy token** ตั้งชื่ออะไรก็ได้ คัดลอกรหัส `sbp_...` |
+| `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) กด Generate new token แล้วกดลิงก์ **Create legacy token** ตั้งชื่ออะไรก็ได้ กด Generate token กด Copy คัดลอกรหัส `sbp_...` แล้วติ๊กช่อง I have copied the key ก่อนกด Done |
 | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (ไม่บังคับ) |
 
 รหัสนี้คุมบัญชี Supabase ได้ทั้งบัญชี ติดตั้งเสร็จแล้วลบทิ้งได้ (จะติดตั้งซ้ำค่อยสร้างใหม่)
